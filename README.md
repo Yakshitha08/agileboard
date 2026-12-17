@@ -4,9 +4,10 @@ A small agile project management tool for teams of up to 10 people.
 Work is organised as **Project → User Story → Task**.
 
 ## Live Demo
-- Frontend: https://frontend-liart-six-tw7zwv6eas.vercel.app/
-- Backend API: https://agileboard-production.up.railway.app
-- API Documentation: https://agileboard-production.up.railway.app/docs
+- **Frontend Application:** https://frontend-liart-six-tw7zwv6eas.vercel.app/
+- **Backend API (Base URL):** https://agileboard-production.up.railway.app
+- **Interactive API Documentation (Swagger UI):** https://agileboard-production.up.railway.app/docs
+- **Alternative API Documentation (ReDoc):** https://agileboard-production.up.railway.app/redoc
 
 ## Features
 - Register (with a shared team code), log in, log out
