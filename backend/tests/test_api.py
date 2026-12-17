@@ -92,3 +92,42 @@ def test_report_retries_then_fails(client, monkeypatch):
     job = client.get(f"/reports/{job_id}").json()
     assert (job["status"], job["attempts"]) == ("failed", 3)
     assert not worker.process_next_job()
+
+def test_recover_interrupted_jobs(client):
+    project, _, _ = make_tree(client)
+
+    # Create two report jobs.
+    first_id = client.post(
+        f"/projects/{project['id']}/reports"
+    ).json()["id"]
+
+    second_id = client.post(
+        f"/projects/{project['id']}/reports"
+    ).json()["id"]
+
+    # Simulate both jobs being interrupted while running.
+    with worker.SessionLocal() as db:
+        first = db.get(worker.ReportJob, first_id)
+        first.status = "running"
+        first.attempts = 1
+
+        second = db.get(worker.ReportJob, second_id)
+        second.status = "running"
+        second.attempts = worker.MAX_ATTEMPTS
+
+        db.commit()
+
+    # Simulate application startup recovery.
+    worker.recover_interrupted_jobs()
+
+    first_job = client.get(f"/reports/{first_id}").json()
+    second_job = client.get(f"/reports/{second_id}").json()
+
+    # A job with retries remaining should return to pending.
+    assert first_job["status"] == "pending"
+    assert first_job["attempts"] == 1
+
+    # A job that exhausted its retries should become failed.
+    assert second_job["status"] == "failed"
+    assert second_job["attempts"] == worker.MAX_ATTEMPTS
+
